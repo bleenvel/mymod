@@ -28,18 +28,27 @@ public class ClientStandHandler {
             cooldownTicks--;
         }
 
+        // Активация
         while (KeyBindings.TIME_STOP_KEY.consumeClick()) {
             if (cooldownTicks > 0) {
                 mc.player.displayClientMessage(Component.literal("§cСпособность перезаряжается! (" + (cooldownTicks / 20) + " сек)"), true);
                 continue;
             }
 
-            // Если время уже остановлено, не даем активировать снова
             if (freezeTicksRemaining == 0) {
-                activateTimeStop(mc);
+                mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
+                mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
+                
+                // Просто замораживаем время на клиенте (без команд и вызовов сервера)
+                mc.level.tickRateManager().setFrozen(true);
+                
+                freezeTicksRemaining = 180; // 9 секунд
+                cooldownTicks = 300;        // 15 секунд
+                tickSoundTimer = 0;
             }
         }
 
+        // Логика во время остановки
         if (freezeTicksRemaining > 0) {
             freezeTicksRemaining--;
 
@@ -50,13 +59,15 @@ public class ClientStandHandler {
                 tickSoundTimer--;
             }
 
+            // Разморозка
             if (freezeTicksRemaining == 0) {
-                deactivateTimeStop(mc);
+                mc.level.tickRateManager().setFrozen(false);
+                mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
             }
         }
 
+        // Черно-белый экран
         boolean isFrozen = mc.level.tickRateManager().isFrozen();
-
         if (isFrozen && !wasFrozen) {
             try {
                 mc.gameRenderer.loadEffect(ResourceLocation.fromNamespaceAndPath("minecraft", "shaders/post/desaturate.json"));
@@ -68,27 +79,5 @@ public class ClientStandHandler {
             mc.gameRenderer.loadEffect(null);
             wasFrozen = false;
         }
-    }
-
-    private static void activateTimeStop(Minecraft mc) {
-        mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
-        mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
-
-        // Отправляем команду через сетевой пакет игрока (безопасно для 1.21.1)
-        if (mc.player.connection != null) {
-            mc.player.connection.sendUnsignedCommand("tick freeze");
-        }
-
-        freezeTicksRemaining = 180; // 9 секунд
-        cooldownTicks = 300;        // 15 секунд
-        tickSoundTimer = 0;
-    }
-
-    private static void deactivateTimeStop(Minecraft mc) {
-        if (mc.player.connection != null) {
-            mc.player.connection.sendUnsignedCommand("tick unfreeze");
-        }
-        
-        mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
     }
 }
