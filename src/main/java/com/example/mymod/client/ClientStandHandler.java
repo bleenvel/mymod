@@ -73,11 +73,13 @@ public class ClientStandHandler {
         mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
         mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
 
-        mc.getSingleplayerServer().execute(() -> {
-            mc.getSingleplayerServer().getCommands().performPrefixedCommand(
-                    mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick freeze"
-            );
-        });
+        if (mc.getSingleplayerServer() != null) {
+            mc.getSingleplayerServer().execute(() -> {
+                mc.getSingleplayerServer().getCommands().performPrefixedCommand(
+                        mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick freeze"
+                );
+            });
+        }
 
         freezeTicksRemaining = 180;
         cooldownTicks = 300;
@@ -85,11 +87,13 @@ public class ClientStandHandler {
     }
 
     private static void deactivateTimeStop(Minecraft mc) {
-        mc.getSingleplayerServer().execute(() -> {
-            mc.getSingleplayerServer().getCommands().performPrefixedCommand(
-                    mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick unfreeze"
-            );
-        });
+        if (mc.getSingleplayerServer() != null) {
+            mc.getSingleplayerServer().execute(() -> {
+                mc.getSingleplayerServer().getCommands().performPrefixedCommand(
+                        mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick unfreeze"
+                );
+            });
+        }
         mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
     }
 }
