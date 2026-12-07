@@ -38,8 +38,10 @@ public class ClientStandHandler {
                 mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
                 mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
                 
-                // БЕЗОПАСНАЯ ЗАМОРОЗКА (без команд и сервера)
-                mc.level.tickRateManager().setFrozen(true);
+                // Отправляем команду на сервер как игрок (безопасно)
+                if (mc.player.connection != null) {
+                    mc.player.connection.sendUnsignedCommand("tick freeze");
+                }
                 
                 freezeTicksRemaining = 180; // 9 секунд
                 cooldownTicks = 300;        // 15 секунд
@@ -58,7 +60,10 @@ public class ClientStandHandler {
             }
 
             if (freezeTicksRemaining == 0) {
-                mc.level.tickRateManager().setFrozen(false);
+                // Разморозка тоже через безопасную команду
+                if (mc.player.connection != null) {
+                    mc.player.connection.sendUnsignedCommand("tick unfreeze");
+                }
                 mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
             }
         }
