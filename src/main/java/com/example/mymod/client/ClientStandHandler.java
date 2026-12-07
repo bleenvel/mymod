@@ -28,10 +28,9 @@ public class ClientStandHandler {
             cooldownTicks--;
         }
 
-        // Активация
         while (KeyBindings.TIME_STOP_KEY.consumeClick()) {
             if (cooldownTicks > 0) {
-                mc.player.displayClientMessage(Component.literal("§cСпособность перезаряжается! (" + (cooldownTicks / 20) + " сек)"), true);
+                mc.player.displayClientMessage(Component.literal("§cПерезарядка: " + (cooldownTicks / 20) + " сек"), true);
                 continue;
             }
 
@@ -39,7 +38,7 @@ public class ClientStandHandler {
                 mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
                 mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
                 
-                // Просто замораживаем время на клиенте (без команд и вызовов сервера)
+                // БЕЗОПАСНАЯ ЗАМОРОЗКА (без команд и сервера)
                 mc.level.tickRateManager().setFrozen(true);
                 
                 freezeTicksRemaining = 180; // 9 секунд
@@ -48,7 +47,6 @@ public class ClientStandHandler {
             }
         }
 
-        // Логика во время остановки
         if (freezeTicksRemaining > 0) {
             freezeTicksRemaining--;
 
@@ -59,14 +57,12 @@ public class ClientStandHandler {
                 tickSoundTimer--;
             }
 
-            // Разморозка
             if (freezeTicksRemaining == 0) {
                 mc.level.tickRateManager().setFrozen(false);
                 mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
             }
         }
 
-        // Черно-белый экран
         boolean isFrozen = mc.level.tickRateManager().isFrozen();
         if (isFrozen && !wasFrozen) {
             try {
