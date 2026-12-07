@@ -10,8 +10,6 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
 
 public record TimeStopPacket() implements CustomPacketPayload {
     public static final Type<TimeStopPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "timestop"));
-    
-    // Вот здесь исправлено на RegistryFriendlyByteBuf
     public static final StreamCodec<RegistryFriendlyByteBuf, TimeStopPacket> STREAM_CODEC = StreamCodec.unit(new TimeStopPacket());
 
     @Override
@@ -24,7 +22,7 @@ public record TimeStopPacket() implements CustomPacketPayload {
             ServerPlayer player = context.getSender();
             if (player != null && player.getServer() != null) {
                 player.getServer().getCommands().performPrefixedCommand(
-                        player.createCommandSourceStack().withSuppressedOutput(), 
+                        player.createCommandSourceStack().withSuppressedOutput(),
                         "tick freeze"
                 );
             }

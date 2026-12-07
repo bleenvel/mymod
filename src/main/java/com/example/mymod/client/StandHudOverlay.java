@@ -5,8 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
-import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
+import net.minecraftforge.client.event.RegisterGuiLayersEvent;
+import net.minecraftforge.client.gui.VanillaGuiLayers;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -14,12 +14,10 @@ import net.minecraftforge.fml.common.Mod;
 public class StandHudOverlay {
 
     @SubscribeEvent
-    public static void onAddGuiLayers(AddGuiOverlayLayersEvent event) {
-        // Добавляем наш слой поверх хотбара (HOTBAR)
-        event.getLayeredDraw().addAbove(
-                ForgeLayeredDraw.PRE_SLEEP_STACK,
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(
+                VanillaGuiLayers.HOTBAR,
                 ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "stand_hud"),
-                ForgeLayeredDraw.HOTBAR,
                 (guiGraphics, deltaTracker) -> renderHud(guiGraphics)
         );
     }

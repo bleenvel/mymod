@@ -17,10 +17,9 @@ public class StandEventHandler {
 
         if (event.getRayTraceResult() instanceof EntityHitResult hitResult) {
             Entity target = hitResult.getEntity();
-            
+
             if (target instanceof ServerPlayer player) {
                 if (player.getServer() != null) {
-                    // Проверка на опку или одиночную игру
                     if (player.getServer().getPlayerList().isOp(player.getGameProfile()) || player.getServer().isSingleplayer()) {
                         player.getServer().getCommands().performPrefixedCommand(
                             player.createCommandSourceStack().withSuppressedOutput(), "tick freeze"
