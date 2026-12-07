@@ -1,0 +1,12 @@
+{
+  "za_warudo": {
+    "sounds": [
+      "mymod:za_warudo"
+    ]
+  },
+  "clock_tick": {
+    "sounds": [
+      "mymod:clock_tick"
+    ]
+  }
+}
