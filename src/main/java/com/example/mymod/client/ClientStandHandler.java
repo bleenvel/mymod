@@ -24,9 +24,7 @@ public class ClientStandHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
-        if (cooldownTicks > 0) {
-            cooldownTicks--;
-        }
+        if (cooldownTicks > 0) cooldownTicks--;
 
         while (KeyBindings.TIME_STOP_KEY.consumeClick()) {
             if (cooldownTicks > 0) {
@@ -38,18 +36,17 @@ public class ClientStandHandler {
                 mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
                 mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
                 
-                // Замораживаем время напрямую (без команд и без сервера)
-                mc.level.tickRateManager().setFrozen(true);
+                // Безопасная команда через чат
+                if (mc.player.connection != null) mc.player.connection.sendUnsignedCommand("tick freeze");
                 
-                freezeTicksRemaining = 180; // 9 секунд
-                cooldownTicks = 300;        // 15 секунд
+                freezeTicksRemaining = 180;
+                cooldownTicks = 300;
                 tickSoundTimer = 0;
             }
         }
 
         if (freezeTicksRemaining > 0) {
             freezeTicksRemaining--;
-
             if (tickSoundTimer <= 0) {
                 mc.player.playSound(ModSounds.CLOCK_TICK.get(), 1.0F, 1.0F);
                 tickSoundTimer = 20;
@@ -58,8 +55,8 @@ public class ClientStandHandler {
             }
 
             if (freezeTicksRemaining == 0) {
-                // Размораживаем напрямую
-                mc.level.tickRateManager().setFrozen(false);
+                // Безопасная разморозка через чат
+                if (mc.player.connection != null) mc.player.connection.sendUnsignedCommand("tick unfreeze");
                 mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
             }
         }
