@@ -36,11 +36,11 @@ public class ClientStandHandler {
                 mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
                 mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
                 
-                // Безопасная команда через чат
-                if (mc.player.connection != null) mc.player.connection.sendUnsignedCommand("tick freeze");
+                // ЗАМОРОЗКА БЕЗ КОМАНД
+                mc.level.tickRateManager().setFrozen(true);
                 
-                freezeTicksRemaining = 180;
-                cooldownTicks = 300;
+                freezeTicksRemaining = 180; // 9 секунд
+                cooldownTicks = 300;        // 15 секунд
                 tickSoundTimer = 0;
             }
         }
@@ -55,8 +55,8 @@ public class ClientStandHandler {
             }
 
             if (freezeTicksRemaining == 0) {
-                // Безопасная разморозка через чат
-                if (mc.player.connection != null) mc.player.connection.sendUnsignedCommand("tick unfreeze");
+                // РАЗМОРОЗКА БЕЗ КОМАНД
+                mc.level.tickRateManager().setFrozen(false);
                 mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
             }
         }
@@ -65,9 +65,7 @@ public class ClientStandHandler {
         if (isFrozen && !wasFrozen) {
             try {
                 mc.gameRenderer.loadEffect(ResourceLocation.fromNamespaceAndPath("minecraft", "shaders/post/desaturate.json"));
-            } catch (Exception e) {
-                MymodMod.LOGGER.error("Shader error: " + e.getMessage());
-            }
+            } catch (Exception e) {}
             wasFrozen = true;
         } else if (!isFrozen && wasFrozen) {
             mc.gameRenderer.loadEffect(null);
