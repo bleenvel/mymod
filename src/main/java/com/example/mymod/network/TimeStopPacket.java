@@ -1,7 +1,7 @@
 package com.example.mymod.network;
 
 import com.example.mymod.MymodMod;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +10,9 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
 
 public record TimeStopPacket() implements CustomPacketPayload {
     public static final Type<TimeStopPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "timestop"));
-    public static final StreamCodec<ByteBuf, TimeStopPacket> STREAM_CODEC = StreamCodec.unit(new TimeStopPacket());
+    
+    // Вот здесь исправлено на RegistryFriendlyByteBuf
+    public static final StreamCodec<RegistryFriendlyByteBuf, TimeStopPacket> STREAM_CODEC = StreamCodec.unit(new TimeStopPacket());
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
