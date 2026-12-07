@@ -18,5 +18,5 @@ minecraft {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.21.1-52.0.25'
+    minecraft 'net.minecraftforge:forge:1.21.1-52.1.6'
 }
