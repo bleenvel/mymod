@@ -3,24 +3,31 @@ package com.example.mymod.client;
 import com.example.mymod.MymodMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = MymodMod.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MymodMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class StandHudOverlay {
 
     @SubscribeEvent
-    public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
-        // Используем .id() вместо .type()
-        if (!event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) return;
+    public static void onAddGuiLayers(AddGuiOverlayLayersEvent event) {
+        // Добавляем наш слой поверх хотбара (HOTBAR)
+        event.getLayeredDraw().addAbove(
+                ForgeLayeredDraw.PRE_SLEEP_STACK,
+                ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "stand_hud"),
+                ForgeLayeredDraw.HOTBAR,
+                (guiGraphics, deltaTracker) -> renderHud(guiGraphics)
+        );
+    }
 
+    private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
 
-        GuiGraphics graphics = event.getGuiGraphics();
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
 
