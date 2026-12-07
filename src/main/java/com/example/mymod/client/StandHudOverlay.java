@@ -14,7 +14,7 @@ public class StandHudOverlay {
 
     @SubscribeEvent
     public static void onAddGuiLayers(AddGuiOverlayLayersEvent event) {
-        // Добавляем наш HUD-слой поверх всех остальных
+        // Добавляем наш HUD-слой поверх всех остальных слоёв интерфейса
         event.getLayeredDraw().addAboveAll(
                 ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "stand_hud"),
                 (guiGraphics, deltaTracker) -> renderHud(guiGraphics)

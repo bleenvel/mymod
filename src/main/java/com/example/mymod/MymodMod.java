@@ -12,9 +12,8 @@ public class MymodMod {
     public static final String MODID = "mymod";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    // Передаём контекст прямо в конструктор — новый способ для 1.21.1
     public MymodMod(FMLJavaModLoadingContext context) {
-        IEventBus modEventBus = context.getModEventBus(); // Без .get()!
+        IEventBus modEventBus = context.getModEventBus();
         ModItems.ITEMS.register(modEventBus);
     }
 }

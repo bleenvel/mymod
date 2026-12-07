@@ -21,7 +21,6 @@ public record TimeStopPacket() implements CustomPacketPayload {
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
             if (player != null && player.getServer() != null) {
-                // Выполняем команду от имени сервера
                 player.getServer().getCommands().performPrefixedCommand(
                         player.createCommandSourceStack().withSuppressedOutput(), 
                         "tick freeze"
