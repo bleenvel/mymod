@@ -34,7 +34,8 @@ public class ClientStandHandler {
                 continue;
             }
 
-            if (mc.getSingleplayerServer() != null && freezeTicksRemaining == 0) {
+            // Если время уже остановлено, не даем активировать снова
+            if (freezeTicksRemaining == 0) {
                 activateTimeStop(mc);
             }
         }
@@ -73,27 +74,21 @@ public class ClientStandHandler {
         mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
         mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
 
-        if (mc.getSingleplayerServer() != null) {
-            mc.getSingleplayerServer().execute(() -> {
-                mc.getSingleplayerServer().getCommands().performPrefixedCommand(
-                        mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick freeze"
-                );
-            });
+        // Отправляем команду через сетевой пакет игрока (безопасно для 1.21.1)
+        if (mc.player.connection != null) {
+            mc.player.connection.sendUnsignedCommand("tick freeze");
         }
 
-        freezeTicksRemaining = 180;
-        cooldownTicks = 300;
+        freezeTicksRemaining = 180; // 9 секунд
+        cooldownTicks = 300;        // 15 секунд
         tickSoundTimer = 0;
     }
 
     private static void deactivateTimeStop(Minecraft mc) {
-        if (mc.getSingleplayerServer() != null) {
-            mc.getSingleplayerServer().execute(() -> {
-                mc.getSingleplayerServer().getCommands().performPrefixedCommand(
-                        mc.getSingleplayerServer().createCommandSourceStack().withSuppressedOutput(), "tick unfreeze"
-                );
-            });
+        if (mc.player.connection != null) {
+            mc.player.connection.sendUnsignedCommand("tick unfreeze");
         }
+        
         mc.player.displayClientMessage(Component.literal("§7Время снова пошло..."), true);
     }
 }
