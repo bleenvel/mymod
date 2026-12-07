@@ -38,7 +38,7 @@ public class ClientStandHandler {
                 mc.player.displayClientMessage(Component.literal("§eZA WARDOO!"), false);
                 mc.player.playSound(ModSounds.ZA_WARUDO.get(), 1.0F, 1.0F);
                 
-                // Отправляем команду на сервер как игрок (безопасно)
+                // Безопасная отправка команды на сервер
                 if (mc.player.connection != null) {
                     mc.player.connection.sendUnsignedCommand("tick freeze");
                 }
@@ -60,7 +60,6 @@ public class ClientStandHandler {
             }
 
             if (freezeTicksRemaining == 0) {
-                // Разморозка тоже через безопасную команду
                 if (mc.player.connection != null) {
                     mc.player.connection.sendUnsignedCommand("tick unfreeze");
                 }
