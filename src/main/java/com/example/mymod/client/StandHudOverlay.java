@@ -1,43 +1,48 @@
 package com.example.mymod.client;
 
+import com.example.mymod.MymodMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = "mymod", value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MymodMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class StandHudOverlay {
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
+    public static void onAddGuiLayers(AddGuiOverlayLayersEvent event) {
+        // Добавляем наш HUD-слой поверх всех остальных
+        event.getLayeredDraw().addAboveAll(
+                ResourceLocation.fromNamespaceAndPath(MymodMod.MODID, "stand_hud"),
+                (guiGraphics, deltaTracker) -> renderHud(guiGraphics)
+        );
+    }
+
+    private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
 
-        GuiGraphics graphics = event.getGuiGraphics();
-        int screenWidth = event.getGuiGraphics().guiWidth();
-        int screenHeight = event.getGuiGraphics().guiHeight();
+        int screenWidth = graphics.guiWidth();
+        int screenHeight = graphics.guiHeight();
 
-        // Размеры окна
         int boxWidth = 100;
         int boxHeight = 20;
-        
-        // Позиция (по центру над хотбаром)
-        int x = (screenWidth - boxWidth) / 2;
-        int y = screenHeight - 45; // Чуть выше хотбара
 
-        // Рисуем фон (полупрозрачный черный)
+        // Позиция по центру над хотбаром
+        int x = (screenWidth - boxWidth) / 2;
+        int y = screenHeight - 45;
+
+        // Фон (полупрозрачный чёрный)
         graphics.fill(x, y, x + boxWidth, y + boxHeight, 0x80000000);
-        
-        // Рисуем рамку (золотая)
+        // Золотая рамка
         graphics.renderOutline(x, y, boxWidth, boxHeight, 0xFFFFD700);
 
-        // Пишем текст способности
+        // Текст
         String text = "Time Stop [R]";
         int textWidth = mc.font.width(text);
-        
-        // Центрируем текст
         graphics.drawString(mc.font, text, x + (boxWidth - textWidth) / 2, y + 6, 0xFFFFFFFF);
     }
 }
